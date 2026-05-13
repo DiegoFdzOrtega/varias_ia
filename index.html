@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-IA Orchestrator | Qwen Edition</title>
+    
+    <!-- Fonts & Prism.js para resaltado de sintaxis profesional -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --accent: #3b82f6;
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+            --gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+
+        header {
+            padding: 40px 20px;
+            text-align: center;
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        /* Panel Config */
+        .config-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: -30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            align-items: end;
+        }
+
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        
+        label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-dim);
+        }
+
+        select, input {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-export {
+            background: #334155;
+            color: white;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+        }
+
+        /* Stepper */
+        .stepper {
+            display: flex;
+            justify-content: space-around;
+            margin: 25px 0;
+            background: #1e293b66;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .step { color: var(--text-dim); transition: color 0.3s; }
+        .step.active { color: var(--accent); font-weight: bold; }
+        .step.completed { color: #10b981; }
+
+        /* Viewer Grid */
+        .viewer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 850px) { .viewer-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            padding: 12px 20px;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-area {
+            padding: 20px;
+            min-height: 450px;
+            max-height: 650px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+        }
+
+        /* Estilos de código */
+        pre[class*="language-"] {
+            margin: 0 !important;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace !important;
+            font-size: 0.85rem !important;
+            background: #0d1117 !important;
+        }
+
+        .loader {
+            border: 2px solid rgba(255,255,255,0.1);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .placeholder-text {
+            color: var(--text-dim);
+            text-align: center;
+            margin-top: 180px;
+            font-style: italic;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AI Orchestrator</h1>
+    <p style="color: var(--text-dim)">Qwen 2.5 Multi-Agent System · Proyecto DAM</p>
+</header>
+
+<main class="container">
+    <section class="config-panel">
+        <div class="input-group">
+            <label>Lenguaje</label>
+            <select id="language">
+                <option value="Python">Python</option>
+                <option value="Java">Java</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="Cpp">C++</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Módulo / Tema</label>
+            <input type="text" id="topic" placeholder="Ej: Pilas y Colas">
+        </div>
+        <div class="input-group">
+            <label>Modelo Texto</label>
+            <input type="text" id="modelText" value="qwen2.5:3b-instruct">
+        </div>
+        <div class="input-group">
+            <label>Modelo Código</label>
+            <input type="text" id="modelCode" value="qwen2.5-coder:7b">
+        </div>
+        <button class="btn-primary" id="btnGenerate" onclick="startOrchestration()">EJECUTAR</button>
+        <button class="btn-export" id="btnExport" onclick="exportarMarkdown()">📥 EXPORTAR .MD</button>
+    </section>
+
+    <div class="stepper" id="stepper">
+        <div class="step" id="step1">1. Preparando</div>
+        <div class="step" id="step2">2. Redactando</div>
+        <div class="step" id="step3">3. Programando</div>
+        <div class="step" id="step4">4. Finalizado</div>
+    </div>
+
+    <section class="viewer-grid">
+        <!-- Columna Manual -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📖 Manual Técnico</h3>
+                <span id="labelModelText" style="color:var(--accent); font-size:0.75rem; font-weight:bold"></span>
+            </div>
+            <div class="content-area" id="outputDoc">
+                <p class="placeholder-text">Esperando parámetros...</p>
+            </div>
+        </div>
+
+        <!-- Columna Código -->
+        <div class="card">
+            <div class="card-header">
+                <h3>💻 Implementación</h3>
+                <span id="labelModelCode" style="color:var(--accent); font-size:0.75rem; font-weight:bold"></span>
+            </div>
+            <div class="content-area" id="outputCode">
+                <p class="placeholder-text">A la espera del modelo coder...</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Scripts de Prism.js para colorear el código -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>
